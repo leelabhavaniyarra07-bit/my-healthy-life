@@ -40,3 +40,88 @@ $("removeWater").addEventListener("click",()=>{state.water=Math.max(0,state.wate
 $("resetWater").addEventListener("click",()=>{state.water=0;save();});
 render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+// 🌸 WEEKLY PROGRESS REPORT
+
+function showWeeklyReport() {
+  const report = document.createElement("section");
+
+  report.style.cssText = `
+    background:#f3e9ff;
+    padding:22px;
+    margin:20px;
+    border-radius:22px;
+    color:#49364f;
+    font-family:Arial;
+  `;
+
+  const title = document.createElement("h2");
+  title.textContent = "🌸 Weekly Progress Report";
+  report.appendChild(title);
+
+  let total = 0;
+  let best = 0;
+  let bestDay = "";
+  let days = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+
+    const key = "myHealthyLife:" +
+      date.toLocaleDateString("en-CA");
+
+    const data = JSON.parse(
+      localStorage.getItem(key) || '{"water":0,"checked":[]}'
+    );
+
+    const completed =
+      (data.checked || []).length +
+      (data.water >= 2000 ? 1 : 0);
+
+    const percent = Math.round(
+      completed / (habits.length + 1) * 100
+    );
+
+    total += percent;
+
+    const day = date.toLocaleDateString(
+      "en-US", { weekday: "short" }
+    );
+
+    if (percent > best) {
+      best = percent;
+      bestDay = day;
+    }
+
+    days.push({day, percent});
+  }
+
+  days.forEach(item => {
+    const row = document.createElement("p");
+
+    row.textContent =
+      item.day + "  —  " + item.percent + "%";
+
+    report.appendChild(row);
+  });
+
+  const average = Math.round(total / 7);
+
+  const summary = document.createElement("h3");
+
+  summary.textContent =
+    "⭐ Weekly Average: " + average + "%";
+
+  report.appendChild(summary);
+
+  const bestText = document.createElement("p");
+
+  bestText.textContent =
+    "🏆 Best Day: " + bestDay + " (" + best + "%)";
+
+  report.appendChild(bestText);
+
+  document.body.appendChild(report);
+}
+
+showWeeklyReport();
